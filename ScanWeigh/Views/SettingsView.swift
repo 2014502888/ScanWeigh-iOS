@@ -73,41 +73,51 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Toggle("高灵敏度识别", isOn: $settings.highSensitivity)
-                        .font(.system(size: 15))
-                        .tint(.blue)
-                    Toggle("小码/远景模式", isOn: $settings.smallCodeZoom)
-                        .font(.system(size: 15))
-                        .tint(.blue)
-                    Toggle("强光/反光模式", isOn: $settings.hardLightMode)
-                        .font(.system(size: 15))
-                        .tint(.blue)
-                    Toggle("自动对焦", isOn: $settings.autoFocusEnabled)
-                        .font(.system(size: 15))
-                        .tint(.blue)
+                    toggleRow("高灵敏度识别（全屏）",
+                              subtitle: "优先扫中心区域；连续失败后自动补扫上/下区域覆盖全屏，条码偏框也能扫",
+                              isOn: $settings.highSensitivity)
+                    toggleRow("小码/远景模式（2倍变焦）",
+                              subtitle: "条码较远或较小扫不到时开启，画面放大2倍；近距正常扫码保持关闭",
+                              isOn: $settings.smallCodeZoom)
+                    toggleRow("强光/反光模式（反光）",
+                              subtitle: "头顶灯反光导致扫不到时开启，画面会自动压暗",
+                              isOn: $settings.hardLightMode)
+                    toggleRow("自动对焦（对焦）",
+                              subtitle: "开启：连续自动对焦，识别失败自动中心对焦；关闭：锁定当前焦距，扫码成功或点击画面时临时对焦一次后重新锁定",
+                              isOn: $settings.autoFocusEnabled)
 
-                    HStack {
-                        Text("自动对焦间隔")
-                            .font(.system(size: 15))
-                            .fixedSize()
-                        Spacer(minLength: 6)
-                        Text("毫秒")
-                            .font(.system(size: 12))
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text("自动对焦间隔（毫秒）")
+                                .font(.system(size: 15))
+                                .fixedSize()
+                            Spacer(minLength: 6)
+                            TextField("100~5000", text: $afIntervalText)
+                                .keyboardType(.numberPad)
+                                .multilineTextAlignment(.trailing)
+                                .frame(maxWidth: 90)
+                                .font(.system(size: 15))
+                                .focused($afFocused)
+                            Text("ms")
+                                .font(.system(size: 12))
+                                .foregroundColor(.secondary)
+                        }
+                        .contentShape(Rectangle())
+                        .onTapGesture { afFocused = true }
+                        Text("开启自动对焦时生效：连续失败满该时间触发中心对焦，之后同间隔重试；默认500ms，最小100ms")
+                            .font(.system(size: 11))
                             .foregroundColor(.secondary)
-                        TextField("100~5000", text: $afIntervalText)
-                            .keyboardType(.numberPad)
-                            .multilineTextAlignment(.trailing)
-                            .frame(maxWidth: 90)
-                            .font(.system(size: 15))
-                            .focused($afFocused)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .contentShape(Rectangle())
-                    .onTapGesture { afFocused = true }
 
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("扫码间隔")
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("扫码间隔时间")
                             .font(.system(size: 15))
-                        Picker("扫码间隔", selection: Binding(
+                        Text("扫到一个码后暂停多久再扫下一个，太快会重复录入")
+                            .font(.system(size: 11))
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Picker("扫码间隔时间", selection: Binding(
                             get: { settings.scanCooldownMs },
                             set: { settings.scanCooldownMs = $0 }
                         )) {
@@ -119,27 +129,24 @@ struct SettingsView: View {
                         .labelsHidden()
                     }
                 } header: {
-                    Text("摄像头设置")
-                } footer: {
-                    Text("高灵敏度识别：连续失败后补扫全屏上下区域并轮换增强策略。\n小码/远景模式：开启 2 倍变焦。\n强光/反光模式：压暗曝光，减少反光白斑。\n自动对焦：开启时连续自动对焦，识别失败按间隔自动中心对焦；关闭时锁定焦距，扫码成功或点击画面时临时对焦一次后重新锁定。\n自动对焦间隔范围 100~5000 毫秒，默认 500。\n扫码间隔：扫码成功后暂停识别的时间，可选 0.5 / 1 / 2 秒。")
-                        .font(.system(size: 12))
+                    Text("摄像头（仅相机模式生效，即时保存）")
                 }
 
                 Section {
-                    Toggle("单号（固定导出）", isOn: .constant(true))
-                        .font(.system(size: 15))
-                        .tint(.blue)
-                        .disabled(true)
-                    Toggle("重量", isOn: $settings.exportIncludeWeight)
-                        .font(.system(size: 15))
-                        .tint(.blue)
-                    Toggle("时间", isOn: $settings.exportIncludeTime)
-                        .font(.system(size: 15))
-                        .tint(.blue)
+                    toggleRow("单号",
+                              subtitle: "固定导出，不可关闭",
+                              isOn: .constant(true),
+                              disabled: true)
+                    toggleRow("重量",
+                              subtitle: "导出时包含重量列",
+                              isOn: $settings.exportIncludeWeight)
+                    toggleRow("时间",
+                              subtitle: "导出时包含时间列",
+                              isOn: $settings.exportIncludeTime)
                 } header: {
-                    Text("导出设置")
+                    Text("导出内容（即时保存，仅影响之后导出的表格）")
                 } footer: {
-                    Text("导出 xlsx 时单号固定导出，重量、时间按需勾选。")
+                    Text("单号固定导出；重量、时间可分别开关。设置仅影响导出的表格列，不影响扫码与历史记录显示。")
                         .font(.system(size: 12))
                 }
 
@@ -170,6 +177,21 @@ struct SettingsView: View {
             }
             // sheet 模态内挂自己的 toast 层
             .toast()
+        }
+    }
+
+    // MARK: - 设置行（标题 + 安卓同款括号/说明文案）
+
+    private func toggleRow(_ title: String, subtitle: String, isOn: Binding<Bool>, disabled: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Toggle(title, isOn: isOn)
+                .font(.system(size: 15))
+                .tint(.blue)
+                .disabled(disabled)
+            Text(subtitle)
+                .font(.system(size: 11))
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

@@ -100,6 +100,7 @@ struct ScanWeighView: View {
                 scanFrame
                     .padding(.top, 50)
                 tempListPanel
+                cameraQuickSwitchBar
                 Spacer()
                 // 扫码成功单号提示（位于手电筒上方，弹窗时不会挤动手电筒按钮）
                 Group {
@@ -321,12 +322,26 @@ struct ScanWeighView: View {
 
     private var tempListPanel: some View {
         VStack(spacing: 6) {
-            // 标题行：「当前已扫 X 件」居中（历史重复项显示的条目不计入）
-            Text("当前已扫 \(countedCodes.count) 件")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundColor(Color.appForeground)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 8)
+            // 标题行：正常显示「当前已扫 X 件」；重复时临时替换为橙色重复横幅，3 秒后恢复
+            Group {
+                if let msg = duplicateBannerText {
+                    Text(msg)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(.white)
+                        .lineLimit(1)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 5)
+                        .background(Capsule().fill(Color(red: 1.0, green: 0.596, blue: 0.0))) // #FF9800 重复橙色横幅
+                } else {
+                    Text("当前已扫 \(countedCodes.count) 件")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(Color.appForeground)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 26)
+            .padding(.top, 8)
+            .animation(.easeInOut(duration: 0.2), value: duplicateBannerText)
 
             if tempList.isEmpty {
                 Text("扫描后记录将显示在这里")
@@ -384,7 +399,9 @@ struct ScanWeighView: View {
                         .padding(.horizontal, 12)
                         .padding(.bottom, 6)
                     }
-                    .frame(maxHeight: 220)
+                    // 固定只显示 5 条的高度（实测 5 行内容高约 161.5pt、第 6 行从约 165.5pt 开始；
+                    // 164pt 刚好完整显示 5 条且不露出第 6 条，更多记录可滚动查看）
+                    .frame(maxHeight: 164)
                     // 记录数变化（新增/删除）后自动滚到最底部，显示最新单号
                     .onChange(of: tempList.count) { _ in
                         guard let last = tempList.last else { return }
@@ -411,21 +428,36 @@ struct ScanWeighView: View {
         .background(Color.appPanelLight)
         .cornerRadius(12)
         .padding(.horizontal, 12)
-        // 重复横幅：浮层显示在标题行下方，不参与布局（列表位置永远不变，无顶动/回弹）
-        .overlay(alignment: .top) {
-            if let msg = duplicateBannerText {
-                Text(msg)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(.white)
-                    .lineLimit(1)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 5)
-                    .background(Capsule().fill(Color(red: 1.0, green: 0.596, blue: 0.0))) // #FF9800 重复橙色横幅
-                    .transition(.opacity)
-                    .padding(.top, 34)
-            }
+    }
+
+    // MARK: - 相机快捷开关（对应 Android 相机页手电筒上方的 对焦 / 全屏 / 反光，另补 远景）
+    // 四等分列自适应：每列等宽、文字在上开关在下，窄屏也不会挤掉
+
+    private var cameraQuickSwitchBar: some View {
+        HStack(alignment: .top, spacing: 0) {
+            quickCameraToggle("对焦", isOn: $settings.autoFocusEnabled)
+            quickCameraToggle("全屏", isOn: $settings.highSensitivity)
+            quickCameraToggle("远景", isOn: $settings.smallCodeZoom)
+            quickCameraToggle("反光", isOn: $settings.hardLightMode)
         }
-        .animation(.easeInOut(duration: 0.2), value: duplicateBannerText)
+        .padding(.horizontal, 4)
+        .padding(.top, 2)
+    }
+
+    private func quickCameraToggle(_ title: String, isOn: Binding<Bool>) -> some View {
+        VStack(spacing: 1) {
+            Text(title)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundColor(Color.appForeground)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Toggle("", isOn: isOn)
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .tint(.blue)
+                .fixedSize()
+        }
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: - 锁定重量输入弹窗（自定义 overlay，确保键盘可输入）

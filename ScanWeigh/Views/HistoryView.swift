@@ -335,54 +335,52 @@ struct HistoryView: View {
             Color.black.opacity(0.55)
                 .ignoresSafeArea()
 
-            VStack(spacing: 0) {
-                VStack(spacing: 8) {
-                    if !dialog.title.isEmpty {
-                        Text(dialog.title)
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundColor(.primary)
-                    }
-                    Text(dialog.message)
-                        .font(.system(size: 15))
-                        .foregroundColor(.primary)
+            VStack(spacing: 14) {
+                if !dialog.title.isEmpty {
+                    Text(dialog.title)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(Color.appForeground)
+                        .multilineTextAlignment(.center)
+                }
+                Text(dialog.message)
+                    .font(.system(size: 15))
+                    .foregroundColor(Color.appForeground)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let note = dialog.note, !note.isEmpty {
+                    Text(note)
+                        .font(.system(size: 12))
+                        .foregroundColor(.gray)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
-                    if let note = dialog.note, !note.isEmpty {
-                        Text(note)
-                            .font(.system(size: 13))
-                            .foregroundColor(.secondary)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 22)
-                .padding(.bottom, 18)
 
-                Divider()
-
-                HStack(spacing: 0) {
+                HStack(spacing: 12) {
                     Button(dialog.cancelText) {
                         confirmDialog = nil
                     }
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundColor(.secondary)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 48)
-
-                    Divider()
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundColor(.gray)
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 10)
+                    .background(Capsule().fill(Color.gray.opacity(0.15)))
 
                     Button(dialog.confirmText) {
                         let action = dialog.onConfirm
                         confirmDialog = nil
                         action()
                     }
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(dialog.destructive ? .red : .blue)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 48)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 10)
+                    .background(Capsule().fill(dialog.destructive ? Color.red : Color.blue))
                 }
+                .padding(.top, 4)
             }
+            .padding(22)
+            .frame(maxWidth: .infinity)
+            // 不透明弹窗底色，避免后面的列表内容透出来
             .background(RoundedRectangle(cornerRadius: 14).fill(Color(uiColor: .secondarySystemBackground)))
             .padding(.horizontal, 36)
         }
@@ -656,7 +654,9 @@ struct HistoryView: View {
                 }
             }
             .padding(22)
-            .background(RoundedRectangle(cornerRadius: 14).fill(Color.appPanel))
+            .frame(maxWidth: .infinity)
+            // 不透明弹窗底色，避免后面的列表内容透出来
+            .background(RoundedRectangle(cornerRadius: 14).fill(Color(uiColor: .secondarySystemBackground)))
             .padding(.horizontal, 36)
         }
     }
