@@ -521,7 +521,8 @@ struct HistoryView: View {
 
     private func beginReExport(_ record: ExportRecord) {
         exportTargetRecord = record
-        exportFileName = defaultExportName(count: detailRecords(for: record).count)
+        // 二次导出保持原逻辑：默认沿用原折叠名称，仍可手动修改
+        exportFileName = record.exportName
         showExportInput = true
         DispatchQueue.main.async { exportNameFocused = true }
     }
@@ -607,8 +608,9 @@ struct HistoryView: View {
         }
     }
 
-    /// 默认导出名：月.日 + 客户名称 + 导出件数，如 1.1张子忠888（xlsx 后缀由导出器统一追加）
+    /// 首次导出默认名：开关关闭返回空（自定义输入）；开启时为 月.日 + 客户名(可空) + 实际导出件数
     private func defaultExportName(count: Int) -> String {
+        guard AppSettings.shared.exportDefaultNameEnabled else { return "" }
         let datePart = Self.exportNameDateFormatter.string(from: currentDate)
         let customer = AppSettings.shared.exportCustomerName.trimmingCharacters(in: .whitespacesAndNewlines)
         return "\(datePart)\(customer)\(count)"
