@@ -1,0 +1,85 @@
+name: iOS Build
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      # ---- 编译真机架构（不签名，供 TrollStore 直接安装）----
+      - name: Build app for device (unsigned)
+        run: |
+          xcodebuild -project ScanWeigh.xcodeproj -scheme ScanWeigh \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      # ---- 打包成未签名 IPA（TrollStore 安装用）----
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/ScanWeigh.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "错误: 未找到构建产物"
+            ls -la "$RUNNER_TEMP/DerivedData/Build/Products/" || true
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -qry ScanWeigh-trollstore.ipa Payload
+          echo "IPA 打包完成:"
+          ls -la ScanWeigh-trollstore.ipa
+
+      # ---- 上传 IPA（无条件，每次编译都可下载）----
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScanWeigh-trollstore-ipa
+          path: ${{ runner.temp }}/ipa/ScanWeigh-trollstore.ipa
+          if-no-files-found: error
+
+      # ---- 符号化诊断：崩溃地址 → 函数名，写入文件并上传（排查启动闪退用）----
+      - name: Symbolication info (diagnostic)
+        if: always()
+        run: |
+          APP="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/ScanWeigh.app/ScanWeigh"
+          DSYM=$(find "$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos" -name "*.dSYM" | head -1)
+          OUT="$RUNNER_TEMP/scanweigh-symbols.txt"
+          echo "=== nm symbols ===" > "$OUT"
+          nm -nm "$APP" 2>/dev/null | head -60 >> "$OUT" || true
+          echo "" >> "$OUT"
+          echo "=== atos dSYM -l 0x100000000 (崩溃偏移 0x4b98 0x4514) ===" >> "$OUT"
+          atos -d "$DSYM" -l 0x100000000 0x4b98 0x4514 2>&1 >> "$OUT" || true
+          echo "" >> "$OUT"
+          echo "=== dwarfdump lookup ===" >> "$OUT"
+          xcrun dwarfdump --lookup 0x100004b98 "$DSYM" 2>&1 | head -30 >> "$OUT" || true
+          cat "$OUT"
+
+      - name: Upload symbolication report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScanWeigh-symbolication
+          path: ${{ runner.temp }}/scanweigh-symbols.txt
+          if-no-files-found: warn
+
+      # ---- 把符号报告附加进 IPA（下载 IPA 即同时拿到符号信息，排查闪退用）----
+      - name: Attach symbols to IPA
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/ipa"
+          cp "$RUNNER_TEMP/scanweigh-symbols.txt" ./scanweigh-symbols.txt 2>/dev/null || true
+          zip -qry ScanWeigh-trollstore.ipa scanweigh-symbols.txt 2>/dev/null || true
+          ls -la ScanWeigh-trollstore.ipa

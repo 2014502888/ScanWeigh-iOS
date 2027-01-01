@@ -1,0 +1,459 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B00000000000000000000001 /* ScanWeighApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000002 /* ScanWeighApp.swift */; };
+		B00000000000000000000002 /* ToastCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000003 /* ToastCenter.swift */; };
+		B00000000000000000000003 /* HistoricalData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000004 /* HistoricalData.swift */; };
+		B00000000000000000000004 /* DatabaseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000005 /* DatabaseService.swift */; };
+		B00000000000000000000005 /* BluetoothScaleManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000006 /* BluetoothScaleManager.swift */; };
+		B00000000000000000000006 /* WeightParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000007 /* WeightParser.swift */; };
+		B00000000000000000000007 /* ExcelExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000008 /* ExcelExporter.swift */; };
+		B00000000000000000000009 /* AppExpiry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000000A /* AppExpiry.swift */; };
+		B0000000000000000000000B /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000000C /* MainView.swift */; };
+		B0000000000000000000000C /* ScanWeighView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000000D /* ScanWeighView.swift */; };
+		B0000000000000000000000D /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000000E /* HistoryView.swift */; };
+		B00000000000000000000010 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000012 /* AppSettings.swift */; };
+		B0000000000000000000000F /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000013 /* SettingsView.swift */; };
+		B0000000000000000000000E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000011 /* Assets.xcassets */; };
+		B00000000000000000000011 /* success.wav in Resources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000014 /* success.wav */; };
+		B00000000000000000000012 /* repeat.wav in Resources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000015 /* repeat.wav */; };
+		B00000000000000000000013 /* Code128Analyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000016 /* Code128Analyzer.swift */; };
+		B00000000000000000000014 /* XlsxParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000017 /* XlsxParser.swift */; };
+		B00000000000000000000015 /* XlsxViewerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000018 /* XlsxViewerScreen.swift */; };
+		B00000000000000000000016 /* ZXingCpp in Frameworks */ = {isa = PBXBuildFile; productRef = D00000000000000000000001 /* ZXingCpp */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		F00000000000000000000001 /* ScanWeigh.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ScanWeigh.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F00000000000000000000002 /* ScanWeighApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanWeighApp.swift; sourceTree = "<group>"; };
+		F00000000000000000000003 /* ToastCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToastCenter.swift; sourceTree = "<group>"; };
+		F00000000000000000000004 /* HistoricalData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoricalData.swift; sourceTree = "<group>"; };
+		F00000000000000000000005 /* DatabaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseService.swift; sourceTree = "<group>"; };
+		F00000000000000000000006 /* BluetoothScaleManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BluetoothScaleManager.swift; sourceTree = "<group>"; };
+		F00000000000000000000007 /* WeightParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightParser.swift; sourceTree = "<group>"; };
+		F00000000000000000000008 /* ExcelExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExcelExporter.swift; sourceTree = "<group>"; };
+		F0000000000000000000000A /* AppExpiry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppExpiry.swift; sourceTree = "<group>"; };
+		F0000000000000000000000C /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
+		F0000000000000000000000D /* ScanWeighView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanWeighView.swift; sourceTree = "<group>"; };
+		F0000000000000000000000E /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
+		F00000000000000000000012 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		F00000000000000000000013 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		F0000000000000000000000F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F00000000000000000000010 /* ScanWeigh.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ScanWeigh.entitlements; sourceTree = "<group>"; };
+		F00000000000000000000011 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F00000000000000000000014 /* success.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = success.wav; sourceTree = "<group>"; };
+		F00000000000000000000015 /* repeat.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = repeat.wav; sourceTree = "<group>"; };
+		F00000000000000000000016 /* Code128Analyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Code128Analyzer.swift; sourceTree = "<group>"; };
+		F00000000000000000000017 /* XlsxParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XlsxParser.swift; sourceTree = "<group>"; };
+		F00000000000000000000018 /* XlsxViewerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XlsxViewerScreen.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		P00000000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000000000000000000016 /* ZXingCpp in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		G00000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				G00000000000000000000002 /* ScanWeigh */,
+				G00000000000000000000007 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		G00000000000000000000002 /* ScanWeigh */ = {
+			isa = PBXGroup;
+			children = (
+				G00000000000000000000003 /* App */,
+				G00000000000000000000004 /* Models */,
+				G00000000000000000000005 /* Services */,
+				G00000000000000000000006 /* Views */,
+				G00000000000000000000008 /* Resources */,
+				F0000000000000000000000F /* Info.plist */,
+				F00000000000000000000010 /* ScanWeigh.entitlements */,
+				F00000000000000000000011 /* Assets.xcassets */,
+			);
+			path = ScanWeigh;
+			sourceTree = "<group>";
+		};
+		G00000000000000000000003 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				F00000000000000000000002 /* ScanWeighApp.swift */,
+				F00000000000000000000003 /* ToastCenter.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		G00000000000000000000004 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				F00000000000000000000004 /* HistoricalData.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		G00000000000000000000005 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				F00000000000000000000005 /* DatabaseService.swift */,
+				F00000000000000000000006 /* BluetoothScaleManager.swift */,
+				F00000000000000000000007 /* WeightParser.swift */,
+				F00000000000000000000012 /* AppSettings.swift */,
+				F00000000000000000000008 /* ExcelExporter.swift */,
+				F00000000000000000000017 /* XlsxParser.swift */,
+				F0000000000000000000000A /* AppExpiry.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		G00000000000000000000006 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000000C /* MainView.swift */,
+				F0000000000000000000000D /* ScanWeighView.swift */,
+				F0000000000000000000000E /* HistoryView.swift */,
+				F00000000000000000000013 /* SettingsView.swift */,
+				F00000000000000000000016 /* Code128Analyzer.swift */,
+				F00000000000000000000018 /* XlsxViewerScreen.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		G00000000000000000000007 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F00000000000000000000001 /* ScanWeigh.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		G00000000000000000000008 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				F00000000000000000000014 /* success.wav */,
+				F00000000000000000000015 /* repeat.wav */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		T00000000000000000000001 /* ScanWeigh */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C00000000000000000000002 /* Build configuration list for PBXNativeTarget "ScanWeigh" */;
+			buildPhases = (
+				P00000000000000000000001 /* Sources */,
+				P00000000000000000000003 /* Frameworks */,
+				P00000000000000000000002 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ScanWeigh;
+			packageProductDependencies = (
+				D00000000000000000000001 /* ZXingCpp */,
+			);
+			productName = ScanWeigh;
+			productReference = F00000000000000000000001 /* ScanWeigh.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		PR0000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					T00000000000000000000001 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = C00000000000000000000001 /* Build configuration list for PBXProject "ScanWeigh" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh_CN;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				zh_CN,
+				Base,
+			);
+			mainGroup = G00000000000000000000001;
+			packageReferences = (
+				X00000000000000000000001 /* XCRemoteSwiftPackageReference "zxing-cpp" */,
+			);
+			productRefGroup = G00000000000000000000007 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				T00000000000000000000001 /* ScanWeigh */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		P00000000000000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B0000000000000000000000E /* Assets.xcassets in Resources */,
+				B00000000000000000000011 /* success.wav in Resources */,
+				B00000000000000000000012 /* repeat.wav in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		P00000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000000000000000000001 /* ScanWeighApp.swift in Sources */,
+				B00000000000000000000002 /* ToastCenter.swift in Sources */,
+				B00000000000000000000003 /* HistoricalData.swift in Sources */,
+				B00000000000000000000004 /* DatabaseService.swift in Sources */,
+				B00000000000000000000005 /* BluetoothScaleManager.swift in Sources */,
+				B00000000000000000000006 /* WeightParser.swift in Sources */,
+				B00000000000000000000007 /* ExcelExporter.swift in Sources */,
+				B00000000000000000000009 /* AppExpiry.swift in Sources */,
+				B0000000000000000000000B /* MainView.swift in Sources */,
+				B0000000000000000000000C /* ScanWeighView.swift in Sources */,
+				B0000000000000000000000D /* HistoryView.swift in Sources */,
+				B00000000000000000000010 /* AppSettings.swift in Sources */,
+				B0000000000000000000000F /* SettingsView.swift in Sources */,
+				B00000000000000000000013 /* Code128Analyzer.swift in Sources */,
+				B00000000000000000000014 /* XlsxParser.swift in Sources */,
+				B00000000000000000000015 /* XlsxViewerScreen.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		C00000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		C00000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		C00000000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = ScanWeigh/ScanWeigh.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ScanWeigh/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tanchjim.scanweigh;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C00000000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = ScanWeigh/ScanWeigh.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ScanWeigh/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tanchjim.scanweigh;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C00000000000000000000001 /* Build configuration list for PBXProject "ScanWeigh" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C00000000000000000000003 /* Debug */,
+				C00000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C00000000000000000000002 /* Build configuration list for PBXNativeTarget "ScanWeigh" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C00000000000000000000005 /* Debug */,
+				C00000000000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		X00000000000000000000001 /* XCRemoteSwiftPackageReference "zxing-cpp" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/zxing-cpp/zxing-cpp.git";
+			requirement = {
+				kind = exactVersion;
+				version = 3.2.3;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		D00000000000000000000001 /* ZXingCpp */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = X00000000000000000000001 /* XCRemoteSwiftPackageReference "zxing-cpp" */;
+			productName = ZXingCpp;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = PR0000000000000000000001 /* Project object */;
+}
