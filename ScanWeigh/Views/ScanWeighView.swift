@@ -235,11 +235,33 @@ struct ScanWeighView: View {
         Button {
             toggleTorch()
         } label: {
-            Image(systemName: torchOn ? "flashlight.on.fill" : "flashlight.off.fill")
-                .font(.system(size: 22))
-                .foregroundColor(torchOn ? Color.yellow : Color.appForeground)
-                .frame(width: 48, height: 48)
-                .background(Circle().fill(Color.appPanel))
+            ZStack {
+                Image(systemName: "flashlight.off.fill")
+                    .font(.system(size: 22))
+                    .foregroundColor(Color.appForeground)
+                    .offset(y: torchOn ? 3 : 0)
+                if torchOn {
+                    // 开启时在图标上方显示 iOS 风格的三道光束（不再把整个图标染黄）
+                    HStack(alignment: .bottom, spacing: 3) {
+                        Capsule()
+                            .fill(Color.appForeground)
+                            .frame(width: 2, height: 6)
+                            .rotationEffect(.degrees(-28))
+                        Capsule()
+                            .fill(Color.appForeground)
+                            .frame(width: 2, height: 8)
+                        Capsule()
+                            .fill(Color.appForeground)
+                            .frame(width: 2, height: 6)
+                            .rotationEffect(.degrees(28))
+                    }
+                    .offset(y: -17)
+                    .transition(.opacity)
+                }
+            }
+            .frame(width: 48, height: 48)
+            .background(Circle().fill(Color.appPanel))
+            .animation(.easeInOut(duration: 0.15), value: torchOn)
         }
     }
 
@@ -348,7 +370,8 @@ struct ScanWeighView: View {
                     .font(.system(size: 13))
                     .foregroundColor(Color.appForegroundSecondary)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
+                    // 空态也占满 5 条记录的高度，避免首次进入时快捷开关位置偏高、扫码成功后才跳下来
+                    .frame(height: 164)
             } else {
                 // 不限数量，扫多少显示多少；最新单号在底部（由下往上更新）
                 // ScrollViewReader：新增单号后自动滚到底部，保证最新记录始终可见
@@ -401,7 +424,7 @@ struct ScanWeighView: View {
                     }
                     // 固定只显示 5 条的高度（实测 5 行内容高约 161.5pt、第 6 行从约 165.5pt 开始；
                     // 164pt 刚好完整显示 5 条且不露出第 6 条，更多记录可滚动查看）
-                    .frame(maxHeight: 164)
+                    .frame(height: 164)
                     // 记录数变化（新增/删除）后自动滚到最底部，显示最新单号
                     .onChange(of: tempList.count) { _ in
                         guard let last = tempList.last else { return }

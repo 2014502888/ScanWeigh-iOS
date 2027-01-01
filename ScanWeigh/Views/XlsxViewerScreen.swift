@@ -80,6 +80,7 @@ struct XlsxViewerScreen: View {
                         .padding(.bottom, 12)
                     }
                     .background(Color(uiColor: .systemBackground))
+                    .background(ScrollBounceLock())
                 }
             }
             .navigationTitle(item.name)
@@ -90,6 +91,7 @@ struct XlsxViewerScreen: View {
                 }
             }
         }
+        .navigationViewStyle(StackNavigationViewStyle())
         .onAppear { load() }
         .toast()
     }
@@ -185,6 +187,35 @@ struct XlsxViewerScreen: View {
             toast.show("已复制运单号 \(codes.count) 个")
         } else {
             toast.show("已复制 \(codes.count) 个单号")
+        }
+    }
+}
+
+/// 关闭 XLSX 表格 ScrollView 的回弹/过界拖动，限制上下拉时整页跟动；
+/// 只作用于所在 ScrollView，不影响 App 其他列表。
+private struct ScrollBounceLock: UIViewRepresentable {
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView(frame: .zero)
+        view.isUserInteractionEnabled = false
+        DispatchQueue.main.async { Self.configure(from: view) }
+        return view
+    }
+
+    func updateUIView(_ uiView: UIView, context: Context) {
+        DispatchQueue.main.async { Self.configure(from: uiView) }
+    }
+
+    private static func configure(from view: UIView) {
+        var current = view.superview
+        while let v = current {
+            if let scroll = v as? UIScrollView {
+                scroll.bounces = false
+                scroll.alwaysBounceVertical = false
+                scroll.alwaysBounceHorizontal = false
+                scroll.isDirectionalLockEnabled = true
+                break
+            }
+            current = v.superview
         }
     }
 }
