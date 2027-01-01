@@ -133,6 +133,24 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 8) {
+                            Text("客户名称")
+                                .font(.system(size: 15))
+                                .fixedSize()
+                            Spacer(minLength: 6)
+                            TextField("如 张子忠", text: $settings.exportCustomerName)
+                                .multilineTextAlignment(.trailing)
+                                .font(.system(size: 15))
+                                .disableAutocorrection(true)
+                                .autocapitalization(.none)
+                        }
+                        Text("用于生成导出默认文件名：月.日 + 客户名称 + 导出件数，例如 1.1张子忠888；导出时可手动修改")
+                            .font(.system(size: 11))
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
                     toggleRow("单号",
                               subtitle: "固定导出，不可关闭",
                               isOn: .constant(true),
@@ -146,7 +164,7 @@ struct SettingsView: View {
                 } header: {
                     Text("导出内容（即时保存，仅影响之后导出的表格）")
                 } footer: {
-                    Text("单号固定导出；重量、时间可分别开关。设置仅影响导出的表格列，不影响扫码与历史记录显示。")
+                    Text("单号固定导出；重量、时间可分别开关。设置仅影响导出的表格列与默认文件名，不影响扫码与历史记录显示。")
                         .font(.system(size: 12))
                 }
 

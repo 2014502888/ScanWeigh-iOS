@@ -4,6 +4,7 @@ import AudioToolbox
 import UIKit
 import CoreMedia
 import QuartzCore
+import Combine
 
 /// 扫码称重页，对应 Android 端 MultiFormatScanActivity
 /// 流程：实时读取电子秤重量（或锁定重量）→ 扫描 13 位条码 → 校验通过后保存入库 → 提示音 + 震动
@@ -65,7 +66,7 @@ struct ScanWeighView: View {
     // 重复单号所在行的滚动定位目标（仅当重复单号发生切换时滚动一次）
     @State private var duplicateScrollTarget: Int64?
 
-    private let speechSynthesizer = AVSpeechSynthesizer()
+    private static let speechSynthesizer = AVSpeechSynthesizer()
 
     /// "成功"提示音播放器（缓存，避免重复加载）
     @State private var successPlayer: AVAudioPlayer?
@@ -189,11 +190,17 @@ struct ScanWeighView: View {
             if state == .connected {
                 hasSeenConnected = true
             } else if state != .connecting && state != .connected {
+                // 断开后清空旧重量，避免未设锁定时继续用断开前重量入库
+                rawWeightKg = "0"
                 // 对应 Android bluetoothCommunicationException → 显示蓝底白字断开提示窗
                 if hasSeenConnected {
                     showDisconnectDialog = true
                 }
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+            // 相机进后台会自动关手电筒，同步页面按钮状态
+            torchOn = false
         }
         // fullScreenCover 模态内挂自己的 toast 层（iOS 15 根视图 toast 会被模态盖住）
         .toast()
@@ -205,7 +212,8 @@ struct ScanWeighView: View {
         CameraScannerView(isPaused: scanPaused || showDisconnectDialog,
                           settings: settings,
                           onResult: handleScanResult,
-                          onDenied: { cameraDenied = true })
+                          onDenied: { cameraDenied = true },
+                          onError: { message in toast.show(message) })
             // 宽度撑满屏幕（自适应机型：iPhone 6s 375pt ~ iPhone 17 Pro Max 440pt），高度保持 150
             .frame(maxWidth: .infinity)
             .frame(height: 150)
@@ -373,7 +381,7 @@ struct ScanWeighView: View {
                     // 空态也占满 5 条记录的高度，避免首次进入时快捷开关位置偏高、扫码成功后才跳下来
                     .frame(height: 164)
             } else {
-                // 不限数量，扫多少显示多少；最新单号在底部（由下往上更新）
+                // 不限数量，可滚动查看全部；当前视口固定显示 5 条高度，最新单号在底部（由下往上更新）
                 // ScrollViewReader：新增单号后自动滚到底部，保证最新记录始终可见
                 ScrollViewReader { proxy in
                     ScrollView {
@@ -563,6 +571,7 @@ struct ScanWeighView: View {
                     Button {
                         showDisconnectDialog = false
                         if activeLockGrams == nil {
+                            rawWeightKg = "0"
                             weightText = "- - -"
                         } else {
                             updateWeightDisplay()
@@ -737,7 +746,8 @@ struct ScanWeighView: View {
             }
             showWeightAlert = true
             return
-        } else if let kg = Double(rawWeightKg), kg > 0 {
+        } else if bluetooth.state == .connected,
+                  let kg = Double(rawWeightKg), kg > 0 {
             weightGrams = "\(Int((kg * 1000).rounded()))"
         } else {
             speak("重量异常")
@@ -813,9 +823,9 @@ struct ScanWeighView: View {
         tempList.append(displayItem)
     }
 
-    /// 删除临时记录（对应 Android 列表删除）
+    /// 删除临时记录（对应 Android 列表删除），同时清理导出折叠里的单号残留
     private func deleteTempItem(_ item: HistoricalData) {
-        DatabaseService.shared.deleteByCode(item.code)
+        DatabaseService.shared.deleteCodeEverywhere(item.code)
         tempList.removeAll { $0.code == item.code }
         codeSet.remove(item.code)
         countedCodes.remove(item.code)
@@ -866,11 +876,11 @@ struct ScanWeighView: View {
         guard settings.soundEnabled else { return }
         activateAudioSession()
         // 打断上次播报，确保每次扫码都有声音（修复「只有第一次有声音」问题）
-        speechSynthesizer.stopSpeaking(at: .immediate)
+        Self.speechSynthesizer.stopSpeaking(at: .immediate)
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
         utterance.rate = 0.5
-        speechSynthesizer.speak(utterance)
+        Self.speechSynthesizer.speak(utterance)
     }
 
     /// 扫码成功反馈：播放「成功」提示音（替代原蜂鸣/语音播报）+ 震动
@@ -950,6 +960,7 @@ struct CameraScannerView: UIViewRepresentable {
     let settings: AppSettings
     let onResult: (String) -> Void
     let onDenied: () -> Void
+    let onError: (String) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -1024,6 +1035,7 @@ struct CameraScannerView: UIViewRepresentable {
             previewLayer = view.previewLayer
             view.previewLayer.session = session
             updatePreviewOrientation(layer: view.previewLayer)
+            registerAppLifecycleObservers()
 
             switch AVCaptureDevice.authorizationStatus(for: .video) {
             case .authorized:
@@ -1045,6 +1057,12 @@ struct CameraScannerView: UIViewRepresentable {
             }
         }
 
+        private func notifySetupError(_ message: String) {
+            DispatchQueue.main.async { [weak self] in
+                self?.parent.onError(message)
+            }
+        }
+
         private func setupAndStart() {
             sessionQueue.async { [weak self] in
                 guard let self = self else { return }
@@ -1053,11 +1071,17 @@ struct CameraScannerView: UIViewRepresentable {
                     self.stateLock.unlock()
                     return
                 }
-                self.started = true
                 self.stateLock.unlock()
 
                 self.session.beginConfiguration()
                 self.session.sessionPreset = .high
+                // 清理上次失败遗留的输入/输出，保证可重试
+                for input in self.session.inputs {
+                    self.session.removeInput(input)
+                }
+                for output in self.session.outputs {
+                    self.session.removeOutput(output)
+                }
 
                 let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back)
                     ?? AVCaptureDevice.default(for: .video)
@@ -1065,6 +1089,7 @@ struct CameraScannerView: UIViewRepresentable {
                       let input = try? AVCaptureDeviceInput(device: device),
                       self.session.canAddInput(input) else {
                     self.session.commitConfiguration()
+                    self.notifySetupError("相机启动失败，请检查相机权限后重试")
                     return
                 }
                 self.session.addInput(input)
@@ -1076,6 +1101,7 @@ struct CameraScannerView: UIViewRepresentable {
                 self.videoOutput.alwaysDiscardsLateVideoFrames = true
                 guard self.session.canAddOutput(self.videoOutput) else {
                     self.session.commitConfiguration()
+                    self.notifySetupError("相机启动失败，请检查相机权限后重试")
                     return
                 }
                 self.session.addOutput(self.videoOutput)
@@ -1092,6 +1118,9 @@ struct CameraScannerView: UIViewRepresentable {
 
                 self.stateLock.lock()
                 let alive = !self.tornDown
+                if alive {
+                    self.started = true
+                }
                 self.stateLock.unlock()
                 if alive {
                     self.session.startRunning()
@@ -1105,7 +1134,6 @@ struct CameraScannerView: UIViewRepresentable {
                     if let layer = self.previewLayer {
                         self.updatePreviewOrientation(layer: layer)
                     }
-                    self.registerAppLifecycleObservers()
                 }
             }
         }
@@ -1147,7 +1175,7 @@ struct CameraScannerView: UIViewRepresentable {
         }
 
         private func registerAppLifecycleObservers() {
-            if isTornDown() { return }
+            if isTornDown() || backgroundObserver != nil { return }
             backgroundObserver = NotificationCenter.default.addObserver(
                 forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
             ) { [weak self] _ in
@@ -1180,9 +1208,16 @@ struct CameraScannerView: UIViewRepresentable {
             }
         }
 
-        /// 回到前台：恢复相机 session
+        /// 回到前台：恢复相机 session；若之前初始化失败或刚授权相机则重新尝试启动
         private func resumeSession() {
             if isTornDown() { return }
+            stateLock.lock()
+            let needSetup = !started && !tornDown && AVCaptureDevice.authorizationStatus(for: .video) == .authorized
+            stateLock.unlock()
+            if needSetup {
+                setupAndStart()
+                return
+            }
             sessionQueue.async { [weak self] in
                 guard let self = self else { return }
                 self.stateLock.lock()
@@ -1214,6 +1249,7 @@ struct CameraScannerView: UIViewRepresentable {
             }
             sessionQueue.async { [weak self] in
                 guard let self = self else { return }
+                self.videoOutput.setSampleBufferDelegate(nil, queue: nil)
                 if self.session.isRunning {
                     self.session.stopRunning()
                 }

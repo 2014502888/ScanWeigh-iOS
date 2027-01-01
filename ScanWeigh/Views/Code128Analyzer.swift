@@ -11,7 +11,6 @@ import ZXingCpp
 final class Code128Analyzer {
 
     private enum Strategy: Int {
-        case primary = 0
         case raw = 1
         case fixedThreshold = 2
         case localContrast = 3
@@ -161,7 +160,6 @@ final class Code128Analyzer {
         }
 
         let strategy = centerStrategies[(canScanExtraBands ? idx - 2 : idx) % centerStrategies.count]
-        let size = width * band
         switch strategy {
         case .primaryFull:
             return decodeGray(enhanced, width: width, height: band, reader: fullReader)
@@ -189,9 +187,6 @@ final class Code128Analyzer {
         case .rotateDown30:
             buildRotated(width: width, height: band, angleDegrees: -30)
             return decodeGray(temp, width: width, height: band, reader: fullReader)
-        case .primary:
-            if temp.count != size { temp = [UInt8](repeating: 0, count: size) }
-            return decodeGray(enhanced, width: width, height: band, reader: primaryReader)
         }
     }
 

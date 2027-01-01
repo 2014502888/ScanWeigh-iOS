@@ -25,7 +25,7 @@ final class ExcelExporter {
         let withWeight = includeWeight ?? settings.exportIncludeWeight
         let withTime = includeTime ?? settings.exportIncludeTime
 
-        let sanitizedName = sanitizeFileName(excelName)
+        let sanitizedName = sanitizeFileName(exportBaseName(excelName))
         guard !sanitizedName.isEmpty else { return nil }
 
         let fileName = "\(sanitizedName).xlsx"
@@ -41,6 +41,15 @@ final class ExcelExporter {
             print("Excel 导出失败: \(error)")
             return nil
         }
+    }
+
+    /// 导出文件名去掉末尾手输的 .xlsx，避免最终生成 xxx.xlsx.xlsx
+    static func exportBaseName(_ name: String) -> String {
+        var base = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if base.lowercased().hasSuffix(".xlsx") {
+            base = String(base.dropLast(5)).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return base
     }
 
     /// 清洗文件名：去掉文件系统不允许的字符，避免导出失败

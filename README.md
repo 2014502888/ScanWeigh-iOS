@@ -1,6 +1,6 @@
 # 扫码称重 (ScanWeigh) — iOS 版
 
-由 Android 原生版（Kotlin + MVVM + Room + ZXing + POI）完整移植的 iOS 版，使用 **Swift + SwiftUI + AVFoundation + CoreBluetooth + SQLite** 重写，零第三方依赖。
+由 Android 原生版移植的 iOS 版，使用 **Swift + SwiftUI + AVFoundation + CoreBluetooth + SQLite**，相机扫码使用 **zxing-cpp 3.2.3**。
 
 ---
 
@@ -10,12 +10,13 @@
 |---|---|
 | 连接电子秤 | 蓝牙 BLE 扫描 FAYA / JNT 电子秤，自动发现服务并订阅数据 |
 | 实时称重 | 解析电子秤 ASCII 帧（Co1 通讯格式：`54.3200=` / `54.320-=`）及 `ST/US/OL xx.xxkg` 格式 |
-| 扫码称重 | 相机扫码（EAN-13 / Code128 / QR），13 位数字条码（1/8/9 开头），自动保存记录 |
-| 重量锁定 | 手动输入锁定重量（g），扫码按锁定重量记录 |
-| 语音 + 蜂鸣 | 扫描成功语音播报"扫描成功"+ 提示音 + 震动 |
-| 临时列表 | 当次已录入计数，最近 5 条展示，可删除 |
-| 历史记录 | 按日期查询，删除单条 / 清空当日 |
-| 导出 Excel | 生成 .xlsx（条形码 / 重量 / 时间 三列，表头加粗灰底），系统分享 |
+| 扫码称重 | AVFoundation 相机 + zxing-cpp Code128 扫码，13 位数字条码（1/8/9 开头），自动保存记录 |
+| 重量锁定 | 手动输入 / 左右两个固定重量三种互斥锁定，扫码按锁定重量记录 |
+| 声音 + 震动 | 扫码成功/重复分别播放 success.wav / repeat.wav 并震动，可开关 |
+| 临时列表 | 固定 5 条高度可滚动查看全部，显示当前已扫件数，可删除 |
+| 历史记录 | 按日期查询定位、删除单条 / 折叠内单条 / 清空当日、导出折叠与二次导出、内嵌 XLSX 查看 |
+| 导出 Excel | 生成 .xlsx（单号固定，重量/时间可设置），默认文件名「月.日+客户名+件数」可手动修改 |
+| 相机设置 | 高灵敏度全屏、小码/远景 2 倍变焦、强光/反光、自动对焦与间隔、扫码间隔 |
 
 > 注：原 Android 版的账号登录（40 账号白名单 + 固定密码）已按要求移除，应用启动直接进入主页。
 
@@ -35,11 +36,16 @@ ScanWeigh-iOS/
 │   │   ├── BluetoothScaleManager.swift # 蓝牙 BLE（对应 DeviceCommunicateHelper）
 │   │   ├── WeightParser.swift        # 重量解析（对应 parse()）
 │   │   ├── ExcelExporter.swift       # xlsx 导出（对应 POI）
+│   │   ├── XlsxParser.swift          # 内嵌 xlsx 解析
+│   │   ├── AppSettings.swift         # 设置持久化
 │   │   └── AppExpiry.swift           # 过期检查（2099-12-1）
 │   ├── Views/
-│   │   ├── MainView.swift        # 主页（连接秤/扫码/历史）
-│   │   ├── ScanWeighView.swift   # 扫码称重页（相机+重量+列表）
-│   │   └── HistoryView.swift     # 历史记录页（查询/删除/导出）
+│   │   ├── MainView.swift        # 主页（连接秤/扫码/历史/设置）
+│   │   ├── ScanWeighView.swift   # 扫码称重页（相机+重量+列表+快捷开关）
+│   │   ├── HistoryView.swift     # 历史记录页（查询/删除/折叠导出/内嵌查看）
+│   │   ├── XlsxViewerScreen.swift # 内嵌 XLSX 查看器
+│   │   ├── SettingsView.swift    # 设置页
+│   │   └── Code128Analyzer.swift # Code128 图像分析与兜底策略
 │   ├── Assets.xcassets
 │   ├── Info.plist
 │   └── ScanWeigh.entitlements
@@ -113,7 +119,9 @@ git push -u origin main
 
 ### 第 3 步：获取 IPA
 
-推送 / 手动运行 workflow 后，Archive + Export 成功后，在 Actions 运行页的 Artifacts 下载 **ScanWeigh-ipa**。
+### 第 3 步：获取 IPA
+
+推送 / 手动运行 workflow 后，Actions 会直接编译真机 Release 未签名包并打包成 TrollStore IPA，在 Actions 运行页的 Artifacts 下载 **ScanWeigh-trollstore-ipa**。
 
 ### 第 4 步：安装到 iPhone
 
@@ -151,6 +159,7 @@ A: SQLite 文件 `scanweigh.db` 存于 App 沙盒 Documents 目录，结构与 A
 
 ## 技术说明
 
-- 部署目标：iOS 16.0+（iPhone / iPad）
-- 零第三方依赖：SQLite（系统）、zlib（系统）、AVFoundation、CoreBluetooth、AVSpeechSynthesizer
-- 数据协议、过期日期等全部与 Android 原版一致（账号登录已移除）
+- 部署目标：iOS 15.0+（iPhone / iPad）
+- 第三方依赖：zxing-cpp 3.2.3（Swift Package Manager）
+- 系统能力：SQLite3、Compression/zlib、AVFoundation、CoreBluetooth、AVSpeechSynthesizer
+- 数据协议、过期日期等与 Android 版保持一致（账号登录已移除）

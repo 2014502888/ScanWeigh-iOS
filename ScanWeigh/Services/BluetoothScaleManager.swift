@@ -56,6 +56,8 @@ final class BluetoothScaleManager: NSObject, ObservableObject {
     private var pendingScan = false
     /// 扫描超时计时
     private var scanTimer: Timer?
+    /// 连接超时计时
+    private var connectTimer: Timer?
     /// 是否为用户手动断开（手动断开不提示"电子秤已断开"）
     private var manualDisconnect = false
     /// 本次扫描发现的外设缓存（identifier → CBPeripheral）：
@@ -82,10 +84,11 @@ final class BluetoothScaleManager: NSObject, ObservableObject {
         ensureCentralManager()
         lastError = nil
         scannedDevices = []
-        guard centralManager.state == .poweredOn else {
+        guard let centralManager = centralManager, centralManager.state == .poweredOn else {
             pendingScan = true
             return
         }
+        pendingScan = false
         state = .scanning
         centralManager.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: false])
         // 8 秒后停止扫描
@@ -96,9 +99,13 @@ final class BluetoothScaleManager: NSObject, ObservableObject {
     }
 
     func stopScan() {
+        pendingScan = false
         scanTimer?.invalidate()
         scanTimer = nil
-        guard let centralManager = centralManager, centralManager.state == .poweredOn else { return }
+        guard let centralManager = centralManager, centralManager.state == .poweredOn else {
+            if state == .scanning { state = .idle }
+            return
+        }
         centralManager.stopScan()
         if state == .scanning { state = .idle }
     }
@@ -113,6 +120,11 @@ final class BluetoothScaleManager: NSObject, ObservableObject {
             state = .disconnected
             return
         }
+        guard centralManager.state == .poweredOn else {
+            lastError = "请打开手机蓝牙"
+            state = .disconnected
+            return
+        }
         // 优先复用本次扫描发现的外设对象；兜底用 retrieve（之前连接过的设备）
         guard let target = discoveredPeripherals[device.id]
                 ?? centralManager.retrievePeripherals(withIdentifiers: [device.id]).first else {
@@ -120,18 +132,34 @@ final class BluetoothScaleManager: NSObject, ObservableObject {
             state = .disconnected
             return
         }
+        manualDisconnect = false
         peripheral = target
         target.delegate = self
         centralManager.connect(target, options: nil)
+        connectTimer?.invalidate()
+        connectTimer = Timer.scheduledTimer(withTimeInterval: 10, repeats: false) { [weak self] _ in
+            guard let self = self, self.state != .connected else { return }
+            self.lastError = "连接超时，请确认电子秤处于开机状态"
+            self.manualDisconnect = true
+            if let p = self.peripheral, let central = self.centralManager {
+                central.cancelPeripheralConnection(p)
+            }
+            self.state = .disconnected
+        }
     }
 
     /// 断开连接
     func disconnect() {
-        manualDisconnect = true
-        if let peripheral = peripheral, let centralManager = centralManager {
-            centralManager.cancelPeripheralConnection(peripheral)
-        }
+        connectTimer?.invalidate()
+        connectTimer = nil
+        lastError = nil
         connectedDevice = nil
+        if let peripheral = peripheral, let centralManager = centralManager {
+            manualDisconnect = true
+            centralManager.cancelPeripheralConnection(peripheral)
+        } else {
+            manualDisconnect = false
+        }
         state = .disconnected
     }
 
@@ -154,13 +182,19 @@ extension BluetoothScaleManager: CBCentralManagerDelegate {
                 startScan()
             }
         case .poweredOff:
+            connectTimer?.invalidate()
+            connectTimer = nil
             state = .disconnected
             lastError = "请打开手机蓝牙"
             scannedDevices = []
         case .unauthorized:
+            connectTimer?.invalidate()
+            connectTimer = nil
             state = .disconnected
             lastError = "未授权蓝牙，请在设置中允许"
         case .unsupported:
+            connectTimer?.invalidate()
+            connectTimer = nil
             state = .disconnected
             lastError = "此设备不支持蓝牙BLE"
         default:
@@ -193,6 +227,8 @@ extension BluetoothScaleManager: CBCentralManagerDelegate {
     func centralManager(_ central: CBCentralManager,
                         didFailToConnect peripheral: CBPeripheral,
                         error: Error?) {
+        connectTimer?.invalidate()
+        connectTimer = nil
         lastError = "连接失败，请确保电子秤在周围并且处于开机状态"
         state = .disconnected
     }
@@ -201,10 +237,11 @@ extension BluetoothScaleManager: CBCentralManagerDelegate {
                         didDisconnectPeripheral peripheral: CBPeripheral,
                         error: Error?) {
         // 对应 Android 端 bluetoothCommunicationException 回调
+        connectTimer?.invalidate()
+        connectTimer = nil
         connectedDevice = nil
         if manualDisconnect {
             manualDisconnect = false
-            lastError = nil
         } else {
             lastError = "电子秤已断开"
         }
@@ -218,8 +255,9 @@ extension BluetoothScaleManager: CBPeripheralDelegate {
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
         guard error == nil else {
-            lastError = "服务发现失败: \(error!.localizedDescription)"
+            let message = "服务发现失败: \(error!.localizedDescription)"
             disconnect()
+            lastError = message
             return
         }
         guard let services = peripheral.services else { return }
@@ -263,7 +301,15 @@ extension BluetoothScaleManager: CBPeripheralDelegate {
     func peripheral(_ peripheral: CBPeripheral,
                     didUpdateNotificationStateFor characteristic: CBCharacteristic,
                     error: Error?) {
+        if let error = error {
+            let message = "电子秤数据订阅失败: \(error.localizedDescription)"
+            disconnect()
+            lastError = message
+            return
+        }
         if characteristic.isNotifying {
+            connectTimer?.invalidate()
+            connectTimer = nil
             connectedDevice = ScaleDevice(id: peripheral.identifier,
                                           name: peripheral.name ?? "电子秤",
                                           rssi: nil)

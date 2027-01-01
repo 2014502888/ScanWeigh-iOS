@@ -47,8 +47,7 @@ struct HistoryView: View {
     }
 
     private var visibleFolded: [ExportRecord] {
-        if expandedIds.isEmpty { return foldedRecords }
-        return foldedRecords.filter { expandedIds.contains($0.id) }
+        return foldedRecords
     }
 
     var body: some View {
@@ -240,6 +239,7 @@ struct HistoryView: View {
                             .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
+                            .id("folded-card-\(record.id)")
                         }
                     } header: {
                         Text("以上是导出的数据（点击展开查看明细）")
@@ -273,11 +273,11 @@ struct HistoryView: View {
                 }
             }
             .listStyle(.insetGrouped)
-            .onChange(of: scrollTarget) { code in
-                guard let code = code else { return }
+            .onChange(of: scrollTarget) { target in
+                guard let target = target else { return }
                 DispatchQueue.main.async {
                     withAnimation(.easeInOut(duration: 0.25)) {
-                        proxy.scrollTo("history-\(code)", anchor: .center)
+                        proxy.scrollTo(target, anchor: .center)
                     }
                 }
             }
@@ -393,7 +393,7 @@ struct HistoryView: View {
     private func reload() {
         let date = dateText
         let all = DatabaseService.shared.queryByDate(date)
-        let exports = DatabaseService.shared.queryExportByDate(date).filter { !$0.exportName.hasPrefix("接收_") }
+        let exports = DatabaseService.shared.queryExportByDate(date)
         let exportedCodes = Set(exports.flatMap { $0.codeList })
 
         allItems = all
@@ -463,7 +463,7 @@ struct HistoryView: View {
             queryText = ""
             scrollTarget = nil
             DispatchQueue.main.async {
-                scrollTarget = keyword
+                scrollTarget = "history-\(keyword)"
             }
             return
         }
@@ -475,6 +475,10 @@ struct HistoryView: View {
             expandedIds = [foldedHit.id]
             reload()
             queryText = ""
+            scrollTarget = nil
+            DispatchQueue.main.async {
+                scrollTarget = "folded-card-\(foldedHit.id)"
+            }
             toast.show("已定位到折叠内容「\(foldedHit.exportName)」")
             return
         }
@@ -517,7 +521,7 @@ struct HistoryView: View {
 
     private func beginReExport(_ record: ExportRecord) {
         exportTargetRecord = record
-        exportFileName = record.exportName
+        exportFileName = defaultExportName(count: detailRecords(for: record).count)
         showExportInput = true
         DispatchQueue.main.async { exportNameFocused = true }
     }
@@ -542,19 +546,10 @@ struct HistoryView: View {
                        confirmText: "确定",
                        cancelText: "取消",
                        destructive: true) {
-            DatabaseService.shared.deleteByCode(code)
-            if let latest = DatabaseService.shared.queryExportByDate(dateText).first(where: { $0.id == record.id }) {
-                let remaining = latest.codeList.filter { $0 != code }
-                if remaining.isEmpty {
-                    DatabaseService.shared.deleteExportRecord(id: latest.id)
-                    expandedIds.remove(latest.id)
-                } else {
-                    DatabaseService.shared.insertExportRecord(id: latest.id,
-                                                              exportName: latest.exportName,
-                                                              date: latest.date,
-                                                              time: latest.time,
-                                                              codes: remaining.joined(separator: ","))
-                }
+            DatabaseService.shared.deleteCodeEverywhere(code)
+            if let latest = DatabaseService.shared.queryExportByDate(dateText).first(where: { $0.id == record.id }),
+               latest.codeList.isEmpty {
+                expandedIds.remove(latest.id)
             }
             reload()
             toast.show("删除成功")
@@ -569,7 +564,7 @@ struct HistoryView: View {
                        confirmText: "确定",
                        cancelText: "取消",
                        destructive: true) {
-            DatabaseService.shared.deleteByCode(item.code)
+            DatabaseService.shared.deleteCodeEverywhere(item.code)
             if listHitCode == item.code { listHitCode = nil }
             reload()
             toast.show("删除成功")
@@ -589,8 +584,7 @@ struct HistoryView: View {
                        confirmText: "确定",
                        cancelText: "取消",
                        destructive: true) {
-            DatabaseService.shared.deleteByDate(dateText)
-            DatabaseService.shared.deleteExportByDate(dateText)
+            DatabaseService.shared.deleteDateEverywhere(dateText)
             expandedIds.removeAll()
             listHitCode = nil
             foldedHitCode = nil
@@ -607,10 +601,17 @@ struct HistoryView: View {
             toast.show("今日暂无数据 无法导出")
         } else {
             exportTargetRecord = nil
-            exportFileName = ""
+            exportFileName = defaultExportName(count: items.count)
             showExportInput = true
             DispatchQueue.main.async { exportNameFocused = true }
         }
+    }
+
+    /// 默认导出名：月.日 + 客户名称 + 导出件数，如 1.1张子忠888（xlsx 后缀由导出器统一追加）
+    private func defaultExportName(count: Int) -> String {
+        let datePart = Self.exportNameDateFormatter.string(from: currentDate)
+        let customer = AppSettings.shared.exportCustomerName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return "\(datePart)\(customer)\(count)"
     }
 
     private func closeExportInput() {
@@ -664,7 +665,7 @@ struct HistoryView: View {
     }
 
     private func doExport() {
-        let name = exportFileName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = ExcelExporter.exportBaseName(exportFileName)
         guard !name.isEmpty else {
             toast.show("导出失败，请输入文件名")
             return
@@ -692,7 +693,7 @@ struct HistoryView: View {
                                                                      exportName: name,
                                                                      date: record.date,
                                                                      time: Self.minuteFormatter.string(from: Date()),
-                                                                     codes: record.codes)
+                                                                     codes: records.map { $0.code }.joined(separator: ","))
             guard updated > 0 else {
                 toast.show("导出失败")
                 return
@@ -719,10 +720,13 @@ struct HistoryView: View {
             toast.show("导出失败")
             return
         }
-        DatabaseService.shared.saveExportRecord(exportName: name,
-                                                date: dateText,
-                                                time: Self.minuteFormatter.string(from: Date()),
-                                                codes: exportItems.map { $0.code })
+        guard DatabaseService.shared.saveExportRecord(exportName: name,
+                                                      date: dateText,
+                                                      time: Self.minuteFormatter.string(from: Date()),
+                                                      codes: exportItems.map { $0.code }) else {
+            toast.show("导出失败，记录保存失败")
+            return
+        }
         closeExportInput()
         reload()
         exportURL = url
@@ -739,6 +743,13 @@ struct HistoryView: View {
     private static let minuteFormatter: DateFormatter = {
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM-dd HH:mm"
+        f.locale = Locale(identifier: "en_US_POSIX")
+        return f
+    }()
+
+    private static let exportNameDateFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "M.d"
         f.locale = Locale(identifier: "en_US_POSIX")
         return f
     }()
@@ -892,11 +903,18 @@ private struct DatePickerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var selected: Date
     let onConfirm: () -> Void
+    @State private var draftDate: Date
+
+    init(selected: Binding<Date>, onConfirm: @escaping () -> Void) {
+        self._selected = selected
+        self.onConfirm = onConfirm
+        self._draftDate = State(initialValue: selected.wrappedValue)
+    }
 
     var body: some View {
         NavigationView {
             DatePicker("选择日期",
-                       selection: $selected,
+                       selection: $draftDate,
                        in: Date.distantPast...Date(),
                        displayedComponents: .date)
                 .datePickerStyle(.graphical)
@@ -909,6 +927,7 @@ private struct DatePickerSheet: View {
                     }
                     ToolbarItem(placement: .navigationBarTrailing) {
                         Button("确定") {
+                            selected = draftDate
                             onConfirm()
                             dismiss()
                         }

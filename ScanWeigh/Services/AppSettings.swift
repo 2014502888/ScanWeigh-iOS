@@ -84,6 +84,11 @@ final class AppSettings: ObservableObject {
         didSet { defaults.set(exportIncludeTime, forKey: "export_include_time") }
     }
 
+    /// 导出默认文件名里的客户名（如「张子忠」），默认空
+    @Published var exportCustomerName: String {
+        didSet { defaults.set(exportCustomerName, forKey: "export_customer_name") }
+    }
+
     private init() {
         leftLockGrams = defaults.object(forKey: "leftLockGrams") as? Int ?? 950
         rightLockGrams = defaults.object(forKey: "rightLockGrams") as? Int ?? 1200
@@ -101,5 +106,6 @@ final class AppSettings: ObservableObject {
 
         exportIncludeWeight = defaults.object(forKey: "export_include_weight") as? Bool ?? true
         exportIncludeTime = defaults.object(forKey: "export_include_time") as? Bool ?? true
+        exportCustomerName = defaults.string(forKey: "export_customer_name") ?? ""
     }
 }

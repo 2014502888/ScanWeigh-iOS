@@ -220,6 +220,70 @@ final class DatabaseService {
         execute("DELETE FROM exportRecord WHERE date = '\(escape(date))';")
     }
 
+    /// 事务删除某天的历史记录与导出折叠记录
+    @discardableResult
+    func deleteDateEverywhere(_ date: String) -> Bool {
+        execute("BEGIN IMMEDIATE TRANSACTION;")
+        let historyOK = deleteByDate(date)
+        let exportOK = deleteExportByDate(date)
+        if historyOK && exportOK {
+            execute("COMMIT;")
+        } else {
+            execute("ROLLBACK;")
+        }
+        return historyOK && exportOK
+    }
+
+    /// 从所有导出折叠记录中移除指定单号；折叠为空时删除该折叠记录
+    @discardableResult
+    func removeCodeFromExportRecords(_ code: String) -> Bool {
+        let sql = "SELECT id, exportName, date, time, codes FROM exportRecord;"
+        var stmt: OpaquePointer?
+        var records: [(Int64, String, String, String, String)] = []
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return false }
+        while sqlite3_step(stmt) == SQLITE_ROW {
+            records.append((
+                sqlite3_column_int64(stmt, 0),
+                textColumn(stmt, 1),
+                textColumn(stmt, 2),
+                textColumn(stmt, 3),
+                textColumn(stmt, 4)
+            ))
+        }
+        sqlite3_finalize(stmt)
+
+        var ok = true
+        for record in records {
+            let codes = record.4.split(separator: ",").map(String.init).filter { !$0.isEmpty }
+            guard codes.contains(code) else { continue }
+            let remaining = codes.filter { $0 != code }
+            if remaining.isEmpty {
+                ok = deleteExportRecord(id: record.0) && ok
+            } else {
+                ok = insertExportRecord(id: record.0,
+                                        exportName: record.1,
+                                        date: record.2,
+                                        time: record.3,
+                                        codes: remaining.joined(separator: ",")) > 0 && ok
+            }
+        }
+        return ok
+    }
+
+    /// 事务删除单号：同时从历史记录与所有导出折叠记录中清理，避免折叠内残留已删单号
+    @discardableResult
+    func deleteCodeEverywhere(_ code: String) -> Bool {
+        execute("BEGIN IMMEDIATE TRANSACTION;")
+        let historyOK = deleteByCode(code)
+        let exportOK = removeCodeFromExportRecords(code)
+        if historyOK && exportOK {
+            execute("COMMIT;")
+        } else {
+            execute("ROLLBACK;")
+        }
+        return historyOK && exportOK
+    }
+
     // MARK: - 工具
 
     private func execute(_ sql: String) -> Bool {
