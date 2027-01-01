@@ -149,7 +149,7 @@ struct SettingsView: View {
                             .autocapitalization(.none)
                     }
 
-                    Text("默认文件名按「月.日 + 客户名 + 实际导出件数」生成，例如 1.1客户名888；日期取当前历史页所选日期，M.d 格式，开关没打开默认留空自定义输入，开关打开没填写客户名直接以月.日+实际导出件数命名；支持二次编辑")
+                    Text("默认文件名按「月.日 + 客户名 + 实际导出件数」生成，例如 1.1客户名888；日期取当前历史页所选日期，m.d 格式，开关没打开默认留空自定义输入，开关打开没填写客户名直接以月.日+实际导出件数命名；支持二次编辑")
                         .font(.system(size: 11))
                         .foregroundColor(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
