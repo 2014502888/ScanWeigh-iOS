@@ -246,6 +246,7 @@ struct HistoryView: View {
                             .font(.system(size: 12, weight: .medium))
                             .foregroundColor(.secondary)
                             .textCase(nil)
+                            .background(ScrollBounceLock())
                     }
                 }
 
@@ -267,6 +268,7 @@ struct HistoryView: View {
                             .font(.system(size: 12, weight: .medium))
                             .foregroundColor(.secondary)
                             .textCase(nil)
+                            .background(ScrollBounceLock())
                     }
                 }
             }
@@ -814,6 +816,8 @@ private struct FoldedCardView: View {
                                 }
                             }
                             .padding(.top, 6)
+                            // 明细未超出 280pt 时禁用内层滚动，避免和/或带动外层列表；超出时仅纵向无回弹滚动
+                            .background(ScrollBounceLock(disableWhenFits: true))
                         }
                         .frame(maxHeight: 280)
                         .onAppear { scrollToHit(proxy) }

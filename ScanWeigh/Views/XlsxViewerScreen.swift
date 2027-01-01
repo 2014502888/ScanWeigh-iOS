@@ -78,9 +78,10 @@ struct XlsxViewerScreen: View {
                         }
                         .padding(.horizontal, 8)
                         .padding(.bottom, 12)
+                        // 挂在 ScrollView 内容内部才能沿父视图找到内部 UIScrollView
+                        .background(ScrollBounceLock(disableWhenFits: true))
                     }
                     .background(Color(uiColor: .systemBackground))
-                    .background(ScrollBounceLock())
                 }
             }
             .navigationTitle(item.name)
@@ -191,31 +192,76 @@ struct XlsxViewerScreen: View {
     }
 }
 
-/// 关闭 XLSX 表格 ScrollView 的回弹/过界拖动，限制上下拉时整页跟动；
-/// 只作用于所在 ScrollView，不影响 App 其他列表。
-private struct ScrollBounceLock: UIViewRepresentable {
-    func makeUIView(context: Context) -> UIView {
-        let view = UIView(frame: .zero)
-        view.isUserInteractionEnabled = false
-        DispatchQueue.main.async { Self.configure(from: view) }
+/// 限制滚动视图：关闭回弹/过界拖动；disableWhenFits=true 时内容未超出视口会直接禁用滚动，
+/// 只有内容在某方向超出后才允许拖动查看。必须挂在 ScrollView 内容内部才能拿到内部 UIScrollView。
+struct ScrollBounceLock: UIViewRepresentable {
+    var disableWhenFits: Bool = false
+
+    func makeUIView(context: Context) -> ScrollBounceProxyView {
+        let view = ScrollBounceProxyView()
+        view.disableWhenFits = disableWhenFits
         return view
     }
 
-    func updateUIView(_ uiView: UIView, context: Context) {
-        DispatchQueue.main.async { Self.configure(from: uiView) }
+    func updateUIView(_ uiView: ScrollBounceProxyView, context: Context) {
+        uiView.disableWhenFits = disableWhenFits
+        uiView.applyConfiguration()
+    }
+}
+
+final class ScrollBounceProxyView: UIView {
+    var disableWhenFits = false
+    private weak var targetScrollView: UIScrollView?
+    private var contentSizeObservation: NSKeyValueObservation?
+
+    override func didMoveToSuperview() {
+        super.didMoveToSuperview()
+        attachToEnclosingScrollView()
     }
 
-    private static func configure(from view: UIView) {
-        var current = view.superview
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        attachToEnclosingScrollView()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        attachToEnclosingScrollView()
+    }
+
+    private func attachToEnclosingScrollView() {
+        var current = superview
+        var found: UIScrollView?
         while let v = current {
-            if let scroll = v as? UIScrollView {
-                scroll.bounces = false
-                scroll.alwaysBounceVertical = false
-                scroll.alwaysBounceHorizontal = false
-                scroll.isDirectionalLockEnabled = true
+            if let sv = v as? UIScrollView {
+                found = sv
                 break
             }
             current = v.superview
+        }
+        guard let sv = found else { return }
+        if targetScrollView !== sv {
+            targetScrollView = sv
+            contentSizeObservation = sv.observe(\.contentSize, options: [.new]) { [weak self] _, _ in
+                DispatchQueue.main.async { self?.applyConfiguration() }
+            }
+        }
+        applyConfiguration()
+    }
+
+    func applyConfiguration() {
+        guard let sv = targetScrollView else { return }
+        sv.bounces = false
+        sv.alwaysBounceVertical = false
+        sv.alwaysBounceHorizontal = false
+        sv.isDirectionalLockEnabled = true
+        if disableWhenFits {
+            let fitsV = sv.contentSize.height <= sv.bounds.height + 0.5
+            let fitsH = sv.contentSize.width <= sv.bounds.width + 0.5
+            let shouldScroll = !(fitsV && fitsH)
+            if sv.isScrollEnabled != shouldScroll {
+                sv.isScrollEnabled = shouldScroll
+            }
         }
     }
 }
