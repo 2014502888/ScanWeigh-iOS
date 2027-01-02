@@ -256,11 +256,15 @@ struct HistoryView: View {
                             historyRow(item)
                                 .id("history-\(item.code)")
                                 .swipeActions(edge: .trailing) {
-                                    Button(role: .destructive) {
+                                    // 不用 destructive role：role 会先播放系统行删除动画（下方行上弹），
+                                    // 但实际删除要等确认弹窗，导致弹窗出现时行又弹回、产生闪动。
+                                    // 改为普通按钮 + 红色 tint，滑动操作仍为红底，确认后才真正删除。
+                                    Button {
                                         confirmDeleteMainItem(item)
                                     } label: {
                                         Label("删除", systemImage: "trash")
                                     }
+                                    .tint(.red)
                                 }
                         }
                     } header: {
